@@ -11,7 +11,7 @@
 
 [Pi](https://pi.dev) can reload a trusted extension after editing it and try the change in the same session. You don’t need to type `/reload` or repeat your request.
 
-![Pi edits a greeting, reloads and calls the updated tool to greet Ada](./screenshot.svg)
+![Pi edits a greeting, reloads and reports the new greeting for Ada](./screenshot.svg)
 
 ## Install
 
