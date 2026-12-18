@@ -1,0 +1,56 @@
+{
+  "name": "@k03mad/pi-tool-reload",
+  "version": "0.1.0",
+  "description": "Let the Pi coding agent reload trusted extensions and resume the current task",
+  "keywords": [
+    "pi-extension",
+    "pi-package",
+    "reload"
+  ],
+  "license": "MIT",
+  "maintainers": [
+    "Kirill Molchanov <k03.mad@gmail.com>"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/k03mad/pi-tool-reload.git"
+  },
+  "files": [
+    "index.ts",
+    "CHANGELOG.md"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "lint": "oxlint && oxfmt -c node_modules/@k03mad/oxlint-config/.oxfmtrc.json --check && tsc",
+    "prepare": "husky || true"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "1.10.0",
+    "@earendil-works/pi-tui": "1.10.0",
+    "@k03mad/oxlint-config": "0.17.0",
+    "@tsconfig/strictest": "2.0.9",
+    "@types/node": "26.6.12",
+    "husky": "9.1.7",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "typebox": "1.4.9",
+    "typescript": "7.0.2"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
+    "typebox": "*"
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ],
+    "image": "https://raw.githubusercontent.com/k03mad/pi-tool-reload/master/screenshot.svg"
+  }
+}
