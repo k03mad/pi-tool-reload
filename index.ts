@@ -53,8 +53,7 @@ export default function reload(pi: ExtensionAPI): void {
     pi.registerTool({
       name: 'reload',
       label: 'Reload',
-      description: 'Reload Pi and automatically resume the current session. Call alone.',
-      promptSnippet: 'Reload Pi extensions.',
+      description: 'Reload Pi and resume the session. Call alone.',
       promptGuidelines: [
         'Use reload after requested changes to trusted Pi extensions. Never reload untrusted code.',
       ],
