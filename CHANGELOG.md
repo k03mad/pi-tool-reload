@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.3]
+
+### Changed
+
+- Pi’s default system prompt now lists `reload` alongside the built-in tools in interactive sessions.
+
 ## [0.1.2]
 
 ### Changed

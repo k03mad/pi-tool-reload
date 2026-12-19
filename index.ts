@@ -54,6 +54,7 @@ export default function reload(pi: ExtensionAPI): void {
       name: 'reload',
       label: 'Reload',
       description: 'Reload Pi and resume the session. Call alone.',
+      promptSnippet: 'Reload Pi extensions',
       promptGuidelines: [
         'Use reload after requested changes to trusted Pi extensions. Never reload untrusted code.',
       ],
