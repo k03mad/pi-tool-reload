@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.6]
+
+### Changed
+
+- Shortened the README usage instructions and reduced the screenshot size.
+
 ## [0.1.5]
 
 ### Changed

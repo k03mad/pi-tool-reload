@@ -19,6 +19,6 @@ pi install npm:@k03mad/pi-tool-reload
 
 ## Usage
 
-In the interactive terminal, ask Pi to change an extension and verify the result. The agent can call `reload` on its own. If you interrupt the turn or queue another message, Pi skips the pending reload. Manual `/reload` still works as usual.
+In the interactive terminal, ask Pi to change an extension and verify the result. The agent can call `reload` on its own. If you interrupt the turn or queue another message, Pi skips the pending reload.
 
 Only use this with extensions you trust. Reloading runs extension code with your permissions.
