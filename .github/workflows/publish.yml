@@ -46,6 +46,4 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
 
       - if: steps.check_pkg_version.outputs.changed == 'true'
-        run: |
-          sed -i '1,/<\/p>/s|https://github.com/k03mad/pi-|https://www.npmjs.com/package/@k03mad/pi-|g' README.md
-          npm publish
+        run: npm publish
