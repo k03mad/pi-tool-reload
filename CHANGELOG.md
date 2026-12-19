@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.4]
+
+### Changed
+
+- The agent is now instructed to reload only after changing an extension loaded by the current Pi instance.
+
 ## [0.1.3]
 
 ### Changed
