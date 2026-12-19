@@ -1,6 +1,6 @@
 {
   "name": "@k03mad/pi-tool-reload",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Let the Pi coding agent reload trusted extensions and resume the current task",
   "keywords": [
     "pi-extension",
@@ -36,8 +36,8 @@
     "husky": "9.1.7",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
-    "typebox": "1.4.9",
-    "typescript": "7.0.2"
+    "typebox": "1.4.10",
+    "typescript": "7.1.2"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*",
