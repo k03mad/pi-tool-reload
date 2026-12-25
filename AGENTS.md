@@ -19,5 +19,5 @@ Applies only to publishable npm packages.
 - **Versioning:** Bump the package version only when explicitly asked to release. Choose the appropriate version bump yourself; ask if unsure.
 - **CHANGELOG.md:** Update only when bumping the package version. Summarize user-facing changes since the previous release, following the existing format.
 - **npm authentication:** Run interactive npm commands in a PTY and open the browser prompt. Ask the user only to complete authentication in the browser.
-- **First release:** Use `npm stage publish`, wait for `staged`, then `npm stage approve`. Configure npm Trusted Publishing for `publish.yml`.
+- **First release:** Use `npm stage publish`, wait for `staged`, then `npm stage approve`. Configure npm Trusted Publishing for `ci.yml`.
 - **Later releases:** GitHub Actions publishes to npm on push to `master` when the version in `package.json` changes. Don’t run `npm publish` manually.

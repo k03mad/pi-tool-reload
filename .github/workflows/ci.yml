@@ -2,11 +2,9 @@ name: CI
 
 on:
   push:
-    branches:
-      - master
+    branches: [master]
   pull_request:
-    branches:
-      - master
+    branches: [master]
 
 permissions:
   contents: read
@@ -23,8 +21,8 @@ jobs:
       - run: npm run lint
 
   publish:
-    needs: lint
-    if: github.event_name == 'push' && github.event.created == false
+    needs: [lint]
+    if: github.event_name == 'push' && !github.event.created
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -33,17 +31,14 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-
       - uses: EndBug/version-check@v3
         id: check_pkg_version
         with:
           diff-search: true
-
       - if: steps.check_pkg_version.outputs.changed == 'true'
         uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
           registry-url: 'https://registry.npmjs.org'
-
       - if: steps.check_pkg_version.outputs.changed == 'true'
         run: npm publish
