@@ -29,7 +29,7 @@ jobs:
     if: github.event_name == 'push' && !github.event.created
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       id-token: write
     steps:
       - uses: actions/checkout@v7
@@ -45,4 +45,12 @@ jobs:
           node-version-file: '.nvmrc'
           registry-url: 'https://registry.npmjs.org'
       - if: steps.check_pkg_version.outputs.changed == 'true'
+        id: publish
         run: npm publish
+      - if: steps.publish.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          git log --no-merges --reverse --format='- %s' HEAD --not --tags='v[0-9]*' |
+            gh release create "v$version" --target "$GITHUB_SHA" --notes-file -
