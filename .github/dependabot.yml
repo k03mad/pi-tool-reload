@@ -4,11 +4,19 @@ updates:
     directory: /
     schedule:
       interval: monthly
-    assignees:
-      - 'k03mad'
+    assignees: [k03mad]
+    cooldown:
+      default-days: 7
+    groups:
+      npm:
+        update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
-    assignees:
-      - 'k03mad'
+    assignees: [k03mad]
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
