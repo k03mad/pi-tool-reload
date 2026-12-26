@@ -8,6 +8,7 @@
 
 # Development
 
+- **Pi compatibility:** Support only the latest stable Pi release. Update Pi dev dependencies to that release before changing plugin code or tests, and run all checks against it. Do not keep or add compatibility code, fallbacks or test fixtures for older Pi versions. Prefer real Pi components over mocks of their internals.
 - **New plugins:** Follow a sibling plugin’s layout. Include an initial CHANGELOG entry, update the shared README menu across packages and use GitHub topics `pi`, `pi-coding-agent`, `pi-extension`.
 - **Source layout:** Keep `app/index.ts` as the entry point and the only file directly under `app/`. Place internal modules in `app/lib/` or group related modules in dedicated subdirectories. Name files by their role without repeating the parent directory name. Avoid nested `index.ts` files and unnecessary nesting.
 - **Tests:** Use `node:test` and `node:assert/strict`. Mirror the `app/` structure and filenames in `test/`. Test behavior rather than implementation details. When fixing a bug, add a test that reproduces it. Keep tests deterministic and independent of network access, user configuration and installed extensions.
