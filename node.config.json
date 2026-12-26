@@ -1,0 +1,10 @@
+{
+  "test": {
+    "experimental-test-coverage": true,
+    "test-coverage-include-all": true,
+    "test-coverage-include": ["app/**/*.{ts,js}"],
+    "test-coverage-lines": 95,
+    "test-coverage-branches": 90,
+    "test-coverage-functions": 95
+  }
+}

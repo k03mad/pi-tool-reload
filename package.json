@@ -25,6 +25,7 @@
   },
   "scripts": {
     "lint": "oxlint && oxfmt -c node_modules/@k03mad/oxlint-config/.oxfmtrc.json --check && tsc",
+    "test": "node --config-file --test",
     "prepare": "husky || true"
   },
   "devDependencies": {
