@@ -48,19 +48,46 @@ const setup = (
 
 const idle = {isIdle: (): boolean => true, hasPendingMessages: (): boolean => false};
 
-test('registers only in TUI and queues the hidden command before the continuation once settled', async t => {
-  const {emit, registerTool, registerCommand, messages} = setup(t);
+test('skips registration outside the TUI', t => {
+  const {emit, registerTool} = setup(t);
+
   emit('session_start', {}, {mode: 'print'});
+
   assert.equal(registerTool.mock.callCount(), 0);
+});
+
+test('registers a sequential reload tool in the TUI', t => {
+  const {emit, registerTool} = setup(t);
+
   emit('session_start', {}, {mode: 'tui'});
   const tool = registerTool.mock.calls[0]?.arguments[0];
+
   assert.equal(tool.name, 'reload');
   assert.equal(tool.executionMode, 'sequential');
+});
+
+test('rejects an aborted reload', t => {
+  const {emit, registerTool} = setup(t);
+
+  emit('session_start', {}, {mode: 'tui'});
+  const tool = registerTool.mock.calls[0]?.arguments[0];
+
   assert.throws(() => tool.execute('', {}, AbortSignal.abort()), {name: 'AbortError'});
+});
+
+test('queues one hidden command before the continuation', async t => {
+  const {emit, registerTool, registerCommand, messages} = setup(t);
+
+  emit('session_start', {}, {mode: 'tui'});
+  const tool = registerTool.mock.calls[0]?.arguments[0];
+
   const result = await tool.execute('', {}, t.signal);
+
   assert.ok(result.terminate);
   assert.equal(registerCommand.mock.callCount(), 0);
+
   emit('agent_settled', {}, idle);
+
   emit('agent_settled', {}, idle);
 
   assert.deepEqual(messages, [
@@ -74,9 +101,19 @@ test('registers only in TUI and queues the hidden command before the continuatio
       {triggerTurn: true},
     ],
   ]);
+});
 
+test('waits for the runtime restart before returning from the command', async t => {
+  const {emit, registerTool, registerCommand} = setup(t);
+
+  emit('session_start', {}, {mode: 'tui'});
+  const tool = registerTool.mock.calls[0]?.arguments[0];
+  await tool.execute('', {}, t.signal);
+  emit('agent_settled', {}, idle);
   const [name, command] = registerCommand.mock.calls[0]?.arguments ?? [];
+
   assert.equal(name, 'reload-runtime');
+
   const pending = Promise.withResolvers<string>();
   const order: string[] = [];
 
@@ -86,6 +123,7 @@ test('registers only in TUI and queues the hidden command before the continuatio
   });
 
   await command.handler('', {isIdle: () => false, reload: restart});
+
   assert.equal(restart.mock.callCount(), 0);
 
   const execute = async (): Promise<void> => {
@@ -94,18 +132,23 @@ test('registers only in TUI and queues the hidden command before the continuatio
   };
 
   const finished = execute();
+
   assert.equal(restart.mock.callCount(), 1);
+
   pending.resolve('reload');
+
   await finished;
+
   assert.deepEqual(order, ['reload', 'handler']);
 });
 
-test('abandons requests on abort, pending messages, a busy agent or a new turn', async t => {
-  const {emit, registerTool, registerCommand, messages} = setup(t);
-  emit('session_start', {}, {mode: 'tui'});
-  const tool = registerTool.mock.calls[0]?.arguments[0];
+for (const reason of ['abort', 'busy', 'pending', 'new']) {
+  test(`abandons a reload request on ${reason}`, async t => {
+    const {emit, registerTool, registerCommand, messages} = setup(t);
 
-  for (const reason of ['abort', 'busy', 'pending', 'new']) {
+    emit('session_start', {}, {mode: 'tui'});
+    const tool = registerTool.mock.calls[0]?.arguments[0];
+
     await tool.execute('', {});
 
     if (reason === 'new') {
@@ -119,19 +162,27 @@ test('abandons requests on abort, pending messages, a busy agent or a new turn',
     );
 
     emit('agent_settled', {}, idle);
-  }
 
-  assert.deepEqual(messages, []);
-  assert.equal(registerCommand.mock.callCount(), 0);
-});
+    assert.deepEqual(messages, []);
+    assert.equal(registerCommand.mock.callCount(), 0);
+  });
+}
 
-test('confirms only the first matching continuation after a real reload', t => {
+test('ignores unrelated messages', t => {
   const {emit} = setup(t);
+
   const start = 'before_agent_start';
+
   assert.equal(emit(start, {messageType: 'user'}), undefined);
   assert.equal(emit(start, {messageType: 'custom', message: {customType: 'other'}}), undefined);
+});
+
+test('confirms only the first continuation after reload', t => {
+  const {emit} = setup(t);
+  const start = 'before_agent_start';
   emit('session_start', {reason: 'reload'}, {mode: 'tui'});
   const continuation = {messageType: 'custom', message: {customType: 'pi-tool-reload:continue'}};
+
   assert.match(emit(start, continuation)?.message.content ?? '', /detected/u);
 
   const unconfirmed = {
@@ -143,14 +194,46 @@ test('confirms only the first matching continuation after a real reload', t => {
   };
 
   assert.deepEqual(emit(start, continuation), unconfirmed);
+});
+
+test('does not confirm a continuation on startup', t => {
+  const {emit} = setup(t);
+  const start = 'before_agent_start';
+  const continuation = {messageType: 'custom', message: {customType: 'pi-tool-reload:continue'}};
+
+  const unconfirmed = {
+    message: {
+      customType: 'pi-tool-reload:status',
+      display: false,
+      content: 'Reload not confirmed. Do not retry automatically.',
+    },
+  };
+
   emit('session_start', {reason: 'startup'}, {mode: 'tui'});
+
   assert.deepEqual(emit(start, continuation), unconfirmed);
+});
+
+test('expires confirmation on a user message', t => {
+  const {emit} = setup(t);
+  const start = 'before_agent_start';
+  const continuation = {messageType: 'custom', message: {customType: 'pi-tool-reload:continue'}};
+
+  const unconfirmed = {
+    message: {
+      customType: 'pi-tool-reload:status',
+      display: false,
+      content: 'Reload not confirmed. Do not retry automatically.',
+    },
+  };
+
   emit('session_start', {reason: 'reload'}, {mode: 'tui'});
+
   assert.equal(emit(start, {messageType: 'user'}), undefined);
   assert.deepEqual(emit(start, continuation), unconfirmed);
 });
 
-test('renders a single card for a call or its failure and delegates other tools', t => {
+test('delegates calls for other tools', t => {
   const {registerToolRenderer} = setup(t);
   const renderer = registerToolRenderer.mock.calls[0]?.arguments[0];
 
@@ -158,11 +241,15 @@ test('renders a single card for a call or its failure and delegates other tools'
     renderer('other', () => 42),
     42,
   );
+});
 
-  const view = renderer('reload');
-  const theme = {fg: color, bg: color};
+for (const isError of [false, true]) {
+  test(`shows only the ${isError ? 'error' : 'call'} card`, t => {
+    const {registerToolRenderer} = setup(t);
+    const renderer = registerToolRenderer.mock.calls[0]?.arguments[0];
+    const view = renderer('reload');
+    const theme = {fg: color, bg: color};
 
-  for (const isError of [false, true]) {
     const ctx = {isError, outputPad: 1};
     const call = view.renderCall({}, theme, ctx).render(60);
 
@@ -172,5 +259,5 @@ test('renders a single card for a call or its failure and delegates other tools'
 
     assert.deepEqual(isError ? call : result, []);
     assert.match((isError ? result : call).join(''), isError ? /failed/u : /reload/u);
-  }
-});
+  });
+}
