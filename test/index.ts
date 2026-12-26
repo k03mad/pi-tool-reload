@@ -77,17 +77,31 @@ test('registers only in TUI and queues the hidden command before the continuatio
 
   const [name, command] = registerCommand.mock.calls[0]?.arguments ?? [];
   assert.equal(name, 'reload-runtime');
-  const restart = t.mock.fn();
+  const pending = Promise.withResolvers<string>();
+  const order: string[] = [];
 
-  for (const ready of [false, true]) {
-    await command.handler('', {isIdle: () => ready, reload: restart});
-  }
+  const restart = t.mock.fn(async () => {
+    const step = await pending.promise;
+    order.push(step);
+  });
 
+  await command.handler('', {isIdle: () => false, reload: restart});
+  assert.equal(restart.mock.callCount(), 0);
+
+  const execute = async (): Promise<void> => {
+    await command.handler('', {...idle, reload: restart});
+    order.push('handler');
+  };
+
+  const finished = execute();
   assert.equal(restart.mock.callCount(), 1);
+  pending.resolve('reload');
+  await finished;
+  assert.deepEqual(order, ['reload', 'handler']);
 });
 
 test('abandons requests on abort, pending messages, a busy agent or a new turn', async t => {
-  const {emit, registerTool, messages} = setup(t);
+  const {emit, registerTool, registerCommand, messages} = setup(t);
   emit('session_start', {}, {mode: 'tui'});
   const tool = registerTool.mock.calls[0]?.arguments[0];
 
@@ -108,6 +122,7 @@ test('abandons requests on abort, pending messages, a busy agent or a new turn',
   }
 
   assert.deepEqual(messages, []);
+  assert.equal(registerCommand.mock.callCount(), 0);
 });
 
 test('confirms only the first matching continuation after a real reload', t => {
@@ -118,7 +133,21 @@ test('confirms only the first matching continuation after a real reload', t => {
   emit('session_start', {reason: 'reload'}, {mode: 'tui'});
   const continuation = {messageType: 'custom', message: {customType: 'pi-tool-reload:continue'}};
   assert.match(emit(start, continuation)?.message.content ?? '', /detected/u);
-  assert.match(emit(start, continuation)?.message.content ?? '', /not confirmed/u);
+
+  const unconfirmed = {
+    message: {
+      customType: 'pi-tool-reload:status',
+      display: false,
+      content: 'Reload not confirmed. Do not retry automatically.',
+    },
+  };
+
+  assert.deepEqual(emit(start, continuation), unconfirmed);
+  emit('session_start', {reason: 'startup'}, {mode: 'tui'});
+  assert.deepEqual(emit(start, continuation), unconfirmed);
+  emit('session_start', {reason: 'reload'}, {mode: 'tui'});
+  assert.equal(emit(start, {messageType: 'user'}), undefined);
+  assert.deepEqual(emit(start, continuation), unconfirmed);
 });
 
 test('renders a single card for a call or its failure and delegates other tools', t => {
